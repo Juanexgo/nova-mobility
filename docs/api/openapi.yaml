@@ -1,0 +1,179 @@
+openapi: 3.1.0
+info:
+  title: NOVA Identity — contrato propuesto
+  version: 0.1.0-draft
+  description: |
+    Diseño para integración futura. No existe servidor implementado ni desplegado.
+    OTP demo solo local: no usar este contrato para fingir verificación remota.
+    El servidor debe aplicar límites de abuso, autorización, rotación atómica de
+    refresh tokens, detección de reutilización y revocación de familias.
+servers:
+  - url: https://api.example.invalid/v1
+    description: Marcador no operativo; configurar únicamente al implementar backend.
+paths:
+  /auth/otp/challenges:
+    post:
+      operationId: createOtpChallenge
+      summary: Solicitar OTP sin revelar si existe una cuenta
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [phoneNumber]
+              properties:
+                phoneNumber:
+                  type: string
+                  pattern: '^\+[1-9][0-9]{7,14}$'
+      responses:
+        '202':
+          description: Respuesta genérica; nunca devolver el OTP
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [challengeId, expiresAt, resendAfter]
+                properties:
+                  challengeId: {type: string, format: uuid}
+                  expiresAt: {type: string, format: date-time}
+                  resendAfter: {type: string, format: date-time}
+        '400': {$ref: '#/components/responses/InvalidInput'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/otp/verify:
+    post:
+      operationId: verifyOtpChallenge
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [challengeId, code]
+              properties:
+                challengeId: {type: string, format: uuid}
+                code: {type: string, pattern: '^[0-9]{6}$'}
+      responses:
+        '200':
+          description: Identidad verificada; permisos restringidos hasta completar perfil
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+        '400': {$ref: '#/components/responses/InvalidInput'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /me/profile:
+    put:
+      operationId: completeRiderProfile
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [givenName, familyName, termsVersion, privacyVersion]
+              properties:
+                givenName: {type: string, minLength: 1, maxLength: 100}
+                familyName: {type: string, minLength: 1, maxLength: 100}
+                email: {type: string, format: email, maxLength: 254}
+                termsVersion: {type: string, minLength: 1, maxLength: 64}
+                privacyVersion: {type: string, minLength: 1, maxLength: 64}
+      responses:
+        '200':
+          description: Perfil guardado; aceptación auditada con hora del servidor
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [userId, profileComplete]
+                properties:
+                  userId: {type: string, format: uuid}
+                  profileComplete: {type: boolean}
+        '400': {$ref: '#/components/responses/InvalidInput'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /auth/sessions/refresh:
+    post:
+      operationId: rotateSession
+      summary: Rotar refresh token de un solo uso
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [refreshToken]
+              properties:
+                refreshToken: {type: string, minLength: 1, maxLength: 4096}
+      responses:
+        '200':
+          description: Token previo invalidado atómicamente; no almacenar en caches
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+  /auth/sessions/current:
+    delete:
+      operationId: revokeCurrentSession
+      summary: Revocar sesión y su familia de refresh tokens
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Revocación idempotente confirmada}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Session:
+      type: object
+      additionalProperties: false
+      required: [accessToken, refreshToken, expiresAt, sessionId, profileComplete]
+      properties:
+        accessToken: {type: string}
+        refreshToken: {type: string}
+        expiresAt: {type: string, format: date-time}
+        sessionId: {type: string, format: uuid}
+        profileComplete: {type: boolean}
+    Error:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: {type: string}
+        message: {type: string}
+        requestId: {type: string}
+  responses:
+    InvalidInput:
+      description: Entrada inválida; no incluir datos sensibles en el mensaje
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Unauthorized:
+      description: Credencial inválida, expirada o revocada
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    RateLimited:
+      description: Límite de solicitudes o intentos alcanzado
+      headers:
+        Retry-After:
+          schema: {type: integer, minimum: 1}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}

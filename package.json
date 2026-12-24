@@ -1,0 +1,12 @@
+{
+  "name": "nova-mobility",
+  "private": true,
+  "packageManager": "pnpm@12.6.0",
+  "scripts": {
+    "dev": "python3 scripts/dev.py",
+    "api": "npm --prefix services/api run dev",
+    "test:api": "npm --prefix services/api test",
+    "test:maps": "node --test tests/web/map-bridge.test.cjs",
+    "build:web": "python3 scripts/build_web.py"
+  }
+}

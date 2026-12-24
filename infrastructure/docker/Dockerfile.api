@@ -1,0 +1,15 @@
+# Local sandbox API image. NOT a production deployment:
+# SQLite storage, loopback-only server, demo identity and no payments.
+# There is no lockfile copy for services/api, so `npm install` resolves
+# versions at build time; pin them before using this image beyond the lab.
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY services/api/package.json ./
+RUN npm install --no-audit --no-fund
+COPY services/api/ ./
+RUN npm run build
+ENV APP_ENV=development \
+    NODE_ENV=development \
+    NOVA_API_PORT=8788
+EXPOSE 8788
+CMD ["node", "dist/src/main.js"]

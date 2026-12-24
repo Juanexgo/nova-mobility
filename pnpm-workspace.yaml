@@ -1,0 +1,6 @@
+packages:
+  - 'apps/*_web'
+  - 'packages/typescript/*'
+  - 'services/api'
+allowBuilds:
+  esbuild: set this to true or false
