@@ -1,11 +1,20 @@
 # NOVA Mobility
 
-## English overview
+## Project overview
 
-NOVA Mobility is a mobility platform with rider and driver applications, an administrative console and a modular API. The local environment demonstrates booking, assignment, trips and simulated settlement in Mérida, Mexico.
+NOVA Mobility brings rider and driver applications, an operations console and a shared API together in a mobility platform. The local environment demonstrates booking, assignment, trips and simulated settlement in Mérida, Mexico.
 
-The Spanish documentation below describes the features and local setup.
+![NOVA Rider map](docs/evidence/2026-12-21/01-web-mapbox-dark.jpg)
 
+### Engineering highlights
+
+- Flutter applications for riders and drivers, with a Next.js administration console.
+- A NestJS API manages trip states and sends real-time updates over WebSockets.
+- SQLite supports the local environment. The map can use MapLibre or Mapbox.
+
+[iOS map](docs/evidence/2026-12-21/06-ios-mapbox-native.jpg) · [MapLibre view](docs/evidence/2026-12-21/02-web-fallback-maplibre.jpg)
+
+The Spanish documentation below covers the architecture, local setup and project status.
 
 Plataforma de movilidad con aplicaciones para pasajeros y conductores, consola administrativa y una API modular. El laboratorio local reproduce el ciclo de reserva, asignación, viaje y liquidación de prueba en Mérida, México.
 
