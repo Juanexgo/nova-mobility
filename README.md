@@ -18,7 +18,6 @@ The Spanish documentation below covers the architecture, local setup and project
 
 Plataforma de movilidad con aplicaciones para pasajeros y conductores, consola administrativa y una API modular. El laboratorio local reproduce el ciclo de reserva, asignación, viaje y liquidación de prueba en Mérida, México.
 
-![NOVA Rider con Mapbox Standard](docs/evidence/2026-12-21/01-web-mapbox-dark.jpg)
 
 ## Funcionalidades
 
