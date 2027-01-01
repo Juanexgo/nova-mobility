@@ -1,5 +1,7 @@
 # NOVA Mobility
 
+[Engineering case study](docs/case-study.en.md) · [Visual walkthrough](docs/media/visual-walkthrough.mp4)
+
 ## Project overview
 
 NOVA Mobility brings rider and driver applications, an operations console and a shared API together in a mobility platform. The local environment demonstrates booking, assignment, trips and simulated settlement in Mérida, Mexico.
