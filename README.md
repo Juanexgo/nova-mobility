@@ -1,5 +1,12 @@
 # NOVA Mobility
 
+## English overview
+
+NOVA Mobility is a mobility platform with rider and driver applications, an administrative console and a modular API. The local environment demonstrates booking, assignment, trips and simulated settlement in Mérida, Mexico.
+
+The Spanish documentation below describes the features and local setup.
+
+
 Plataforma de movilidad con aplicaciones para pasajeros y conductores, consola administrativa y una API modular. El laboratorio local reproduce el ciclo de reserva, asignación, viaje y liquidación de prueba en Mérida, México.
 
 ![NOVA Rider con Mapbox Standard](docs/evidence/2026-12-21/01-web-mapbox-dark.jpg)
